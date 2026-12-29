@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-29
+
+### Added
+
+- Impostor, a second game at /impostor for 3 to 10 players on one phone. Everyone sees the same secret word except one player, who has to bluff. It uses the Heads Up decks and is available in all 10 languages.
+- An Impostor card on the games hub.
+
+### Changed
+
+- The word decks and common layout are now shared by both games. Heads Up looks and plays as before.
+
 ## [1.1.0] - 2026-12-29
 
 ### Added
@@ -35,5 +46,6 @@ First versioned release. The site is now a games hub at [games.melkoh.dev](https
 - Tilting to answer now works whichever way round the phone is held.
 - Raising the phone at the start of a round no longer counts as an answer.
 
+[1.2.0]: https://github.com/Melkoh02/games/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Melkoh02/games/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Melkoh02/games/releases/tag/v1.0.0
