@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-29
+
+### Added
+
+- Offline play. After one visit with a connection, the hub and every game work without internet.
+
+### Changed
+
+- With a very slow connection, the saved copy of a page opens after 3 seconds instead of waiting.
+- New releases show up the next time a page is opened with a connection, instead of up to 10 minutes later.
+
 ## [1.3.0] - 2026-12-29
 
 ### Added
@@ -59,6 +70,7 @@ First versioned release. The site is now a games hub at [games.melkoh.dev](https
 - Tilting to answer now works whichever way round the phone is held.
 - Raising the phone at the start of a round no longer counts as an answer.
 
+[1.4.0]: https://github.com/Melkoh02/games/releases/tag/v1.4.0
 [1.3.0]: https://github.com/Melkoh02/games/releases/tag/v1.3.0
 [1.2.1]: https://github.com/Melkoh02/games/releases/tag/v1.2.1
 [1.2.0]: https://github.com/Melkoh02/games/releases/tag/v1.2.0
