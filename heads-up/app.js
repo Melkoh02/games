@@ -274,39 +274,6 @@ function updateTimerUI() {
   els.timeFill.style.width = timed ? `${(state.timeLeft / state.roundDuration) * 100}%` : "100%";
 }
 
-// Break a word into the given number of lines, keeping the longest line short.
-function splitIntoLines(parts, lineCount) {
-  if (lineCount === 1) return [parts.join("").trim()];
-  let best = null;
-  for (let i = 1; i <= parts.length - lineCount + 1; i += 1) {
-    const lines = [parts.slice(0, i).join("").trim(), ...splitIntoLines(parts.slice(i), lineCount - 1)];
-    const longest = Math.max(...lines.map((line) => line.length));
-    if (!best || longest < best.longest) best = { lines, longest };
-  }
-  return best.lines;
-}
-
-// Use whichever line count (up to three) lets the word be drawn largest.
-function fitWord() {
-  const parts = state.currentWord.match(/[^\s・·]+[\s・·]*/g);
-  const { word, wordArea } = els;
-  let best = null;
-  for (let lineCount = 1; lineCount <= Math.min(3, parts.length); lineCount += 1) {
-    const lines = splitIntoLines(parts, lineCount);
-    const longest = Math.max(...lines.map((line) => line.length));
-    const text = lines.join("\n");
-    const stretch = longest <= 6 ? "125%" : longest <= 10 ? "100%" : "80%";
-    word.textContent = text;
-    word.style.fontStretch = stretch;
-    word.style.fontSize = "100px";
-    const scale = Math.min(wordArea.clientWidth / word.offsetWidth, wordArea.clientHeight / word.offsetHeight);
-    if (!best || scale > best.scale) best = { text, stretch, scale };
-  }
-  word.textContent = best.text;
-  word.style.fontStretch = best.stretch;
-  word.style.fontSize = `${Math.floor(best.scale * 96)}px`;
-}
-
 function nextWord() {
   if (state.deckIndex >= state.deck.length) {
     state.deck = shuffle(getCategoryWords(state.selectedCategory));
@@ -314,7 +281,7 @@ function nextWord() {
   }
   state.currentWord = state.deck[state.deckIndex];
   state.deckIndex += 1;
-  fitWord();
+  fitText(els.word, els.wordArea, state.currentWord);
 }
 
 function handleAnswer(correct) {
@@ -429,10 +396,10 @@ els.btnChangeCategory.addEventListener("click", () => showScreen("setup"));
 
 window.addEventListener("deviceorientation", handleOrientation);
 window.addEventListener("resize", () => {
-  if (state.phase === "play") fitWord();
+  if (state.phase === "play") fitText(els.word, els.wordArea, state.currentWord);
 });
 document.fonts?.addEventListener("loadingdone", () => {
-  if (state.phase === "play") fitWord();
+  if (state.phase === "play") fitText(els.word, els.wordArea, state.currentWord);
 });
 window.addEventListener("keydown", (event) => {
   if (state.phase !== "play") return;
