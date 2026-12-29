@@ -16,6 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400..700&display=swap" />
   <link rel="stylesheet" href="shared/base.css?v=1" />
+  <link rel="stylesheet" href="shared/motion.css?v=1" />
   <link rel="stylesheet" href="hub/hub.css?v=2" />
 </head>
 <body>
@@ -30,7 +31,7 @@
 
     <!-- Each game is one .game link. Give it its own --game-bg and --game-fg. -->
     <main class="games">
-      <a class="game game--featured" href="heads-up/" style="--game-bg: var(--yellow); --game-fg: var(--ink)">
+      <a class="game game--featured" href="heads-up/" style="--game-bg: var(--yellow); --game-fg: var(--ink); view-transition-name: heads-up">
         <div class="game-text">
           <h2><bdi dir="ltr">Heads Up!</bdi></h2>
           <p data-i18n="headsUpBlurb">The phone goes on your forehead. Your friends describe or act out the word on it. Guess as many as you can.</p>
@@ -47,14 +48,16 @@
             <rect x="104" y="94" width="352" height="152" rx="16" fill="#fff" />
             <text class="game-art-word" x="280" y="189" text-anchor="middle" data-i18n="headsUpSample">Penguin</text>
           </g>
-          <circle cx="205" cy="318" r="38" fill="#fff" />
-          <circle cx="355" cy="318" r="38" fill="#fff" />
-          <circle cx="211" cy="298" r="17" fill="#1c1022" />
-          <circle cx="349" cy="298" r="17" fill="#1c1022" />
+          <g class="eyes">
+            <circle cx="205" cy="318" r="38" fill="#fff" />
+            <circle cx="355" cy="318" r="38" fill="#fff" />
+            <circle cx="211" cy="298" r="17" fill="#1c1022" />
+            <circle cx="349" cy="298" r="17" fill="#1c1022" />
+          </g>
           <path d="M238 382c24 20 60 20 84 0" fill="none" stroke="#1c1022" stroke-width="11" stroke-linecap="round" />
         </svg>
       </a>
-      <a class="game game--featured game--one-word" href="impostor/" style="--game-bg: #2743d9; --game-fg: var(--white)">
+      <a class="game game--featured game--one-word" href="impostor/" style="--game-bg: #2743d9; --game-fg: var(--white); view-transition-name: impostor">
         <div class="game-text">
           <h2 data-i18n="impostorTitle">Impostor</h2>
           <p data-i18n="impostorBlurb">Everyone gets the same secret word, except one of you. Give clues, stay calm and find out who is bluffing.</p>
@@ -67,27 +70,33 @@
           <g transform="translate(-34)">
             <path d="M10 360V235c0-90 50-135 110-135s110 45 110 135v125Z" fill="#ffcf24" />
             <path d="M6 225C-2 130 54 78 120 78s122 52 114 147c-22-53-58-65-114-65S28 172 6 225Z" fill="#1c1022" />
-            <circle cx="80" cy="238" r="26" fill="#fff" />
-            <circle cx="160" cy="238" r="26" fill="#fff" />
-            <circle cx="93" cy="238" r="12" fill="#1c1022" />
-            <circle cx="173" cy="238" r="12" fill="#1c1022" />
+            <g class="eyes eyes--later">
+              <circle cx="80" cy="238" r="26" fill="#fff" />
+              <circle cx="160" cy="238" r="26" fill="#fff" />
+              <circle cx="93" cy="238" r="12" fill="#1c1022" />
+              <circle cx="173" cy="238" r="12" fill="#1c1022" />
+            </g>
             <path d="M98 300h48" stroke="#1c1022" stroke-width="8" stroke-linecap="round" />
           </g>
           <g transform="translate(34)">
             <path d="M390 360V235c0-90 50-135 110-135s110 45 110 135v125Z" fill="#f9b9d4" />
             <path d="M386 225c-8-95 48-147 114-147s122 52 114 147c-22-53-58-65-114-65s-92 12-114 65Z" fill="#1c1022" />
-            <circle cx="460" cy="238" r="26" fill="#fff" />
-            <circle cx="540" cy="238" r="26" fill="#fff" />
-            <circle cx="447" cy="238" r="12" fill="#1c1022" />
-            <circle cx="527" cy="238" r="12" fill="#1c1022" />
+            <g class="eyes eyes--last">
+              <circle cx="460" cy="238" r="26" fill="#fff" />
+              <circle cx="540" cy="238" r="26" fill="#fff" />
+              <circle cx="447" cy="238" r="12" fill="#1c1022" />
+              <circle cx="527" cy="238" r="12" fill="#1c1022" />
+            </g>
             <path d="M474 300h48" stroke="#1c1022" stroke-width="8" stroke-linecap="round" />
           </g>
           <path d="M186 360V205C186 100 244 48 310 48s124 52 124 157v155Z" fill="#f0502b" />
           <path d="M181 192C172 84 236 22 310 22s138 62 129 170c-25-60-65-74-129-74s-104 14-129 74Z" fill="#1c1022" />
-          <circle cx="264" cy="210" r="30" fill="#fff" />
-          <circle cx="356" cy="210" r="30" fill="#fff" />
-          <circle cx="272" cy="194" r="13" fill="#1c1022" />
-          <circle cx="364" cy="194" r="13" fill="#1c1022" />
+          <g class="eyes">
+            <circle cx="264" cy="210" r="30" fill="#fff" />
+            <circle cx="356" cy="210" r="30" fill="#fff" />
+            <circle cx="272" cy="194" r="13" fill="#1c1022" />
+            <circle cx="364" cy="194" r="13" fill="#1c1022" />
+          </g>
           <circle cx="312" cy="292" r="12" fill="#1c1022" />
         </svg>
       </a>
@@ -97,6 +106,8 @@
 
   <script src="shared/i18n.js?v=1"></script>
   <script src="hub/hub.js?v=2"></script>
+  <script src="shared/motion.js?v=1"></script>
+  <script src="hub/entrance.js?v=1"></script>
   <script src="shared/offline.js?v=1"></script>
 </body>
 </html>

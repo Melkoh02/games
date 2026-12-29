@@ -1,0 +1,102 @@
+/* Motion shared by the hub and every game. Entrances live in motion.js. */
+:root {
+  --ease-overshoot: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Opening a game grows its card into the whole page, and going back shrinks it.
+     Browsers without this feature just open the page. */
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 0.42s;
+    animation-timing-function: var(--ease-out);
+  }
+
+  ::view-transition-old(heads-up),
+  ::view-transition-new(heads-up),
+  ::view-transition-old(impostor),
+  ::view-transition-new(impostor) {
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  /* The old page is stretched to the new size, so let it fade before that shows */
+  ::view-transition-old(*) {
+    animation-duration: 0.14s;
+  }
+
+  /* Buttons give a little when pressed and spring back */
+  button,
+  a[class*="btn-"],
+  .game-play,
+  .check-option input {
+    transition:
+      scale 0.32s var(--ease-overshoot),
+      background-color 0.18s ease-out,
+      color 0.18s ease-out;
+  }
+
+  button:active,
+  a[class*="btn-"]:active,
+  .game:active .game-play {
+    scale: 0.96;
+    transition-duration: 0.09s, 0.18s, 0.18s;
+  }
+
+  .check-option input:active {
+    scale: 0.82;
+  }
+
+  .btn-main:active {
+    scale: 0.98;
+  }
+
+  /* Keep the full button pressable while it is drawn smaller */
+  .btn-main,
+  .btn-outline {
+    position: relative;
+  }
+
+  .btn-main:active::after,
+  .btn-outline:active::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+
+  /* Drawn eyes blink now and then */
+  .eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 5.6s 2.4s infinite;
+  }
+
+  .eyes--later {
+    animation-delay: 4.1s;
+  }
+
+  .eyes--last {
+    animation-delay: 5.3s;
+  }
+}
+
+@keyframes blink {
+  0%,
+  4%,
+  100% {
+    scale: 1 1;
+  }
+
+  2% {
+    scale: 1 0.08;
+  }
+}
