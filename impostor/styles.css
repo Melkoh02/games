@@ -6,6 +6,7 @@
 body {
   background: var(--blue);
   color: var(--white);
+  view-transition-name: impostor;
 }
 
 /* Safari blocks typing where selection is off */
@@ -277,6 +278,11 @@ input {
   -webkit-touch-callout: none;
 }
 
+/* Shrinking under a finger at its edge would close the card */
+.peek-card:active {
+  scale: 1;
+}
+
 .peek-face {
   flex: 1 1 0;
   min-height: 0;
@@ -412,6 +418,9 @@ input {
 
 .vote-list {
   flex: 1 1 0;
+  /* Room for a name to spring past its size without making the list scroll */
+  margin: -6px;
+  padding: 6px;
   min-height: 0;
   overflow-y: auto;
   display: grid;
