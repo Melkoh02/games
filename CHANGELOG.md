@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.5.0] - 2026-12-29
+
+### Added
+
+- Smooth animations across the hub, Heads Up and Impostor: screens, cards, lists and buttons ease or spring into place.
+- Opening a game grows its card into the page, and going back shrinks it, in browsers that support it.
+- The animations are off when the device asks for reduced motion.
+
+### Changed
+
+- The time bar in Heads Up moves more smoothly.
+
 ## [1.4.0] - 2026-12-29
 
 ### Added
@@ -70,6 +82,7 @@ First versioned release. The site is now a games hub at [games.melkoh.dev](https
 - Tilting to answer now works whichever way round the phone is held.
 - Raising the phone at the start of a round no longer counts as an answer.
 
+[1.5.0]: https://github.com/Melkoh02/games/releases/tag/v1.5.0
 [1.4.0]: https://github.com/Melkoh02/games/releases/tag/v1.4.0
 [1.3.0]: https://github.com/Melkoh02/games/releases/tag/v1.3.0
 [1.2.1]: https://github.com/Melkoh02/games/releases/tag/v1.2.1
