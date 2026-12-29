@@ -96,6 +96,22 @@ test("Installed app: opens the hub and its icons have the declared size", () => 
   }
 });
 
+test("Offline: every page and every file it links to is saved", () => {
+  const worker = () => ({ URL, self: { addEventListener() {}, location: { origin: "https://example.com" } } });
+  const saved = loadConst("sw.js", "PAGES", worker());
+  assert.deepEqual(saved, pages.map(({ html }) => `/${html.replace("index.html", "")}`));
+  for (const { html } of pages) {
+    const url = `https://example.com/${html.replace("index.html", "")}`;
+    const { files, fonts } = loadConst("sw.js", `linkedFiles(${JSON.stringify(read(html))}, ${JSON.stringify(url)})`, worker());
+    assert.ok(fonts.length > 0, html);
+    assert.ok(files.some((file) => file.includes("/shared/offline.js")), `${html} does not turn on offline support`);
+    for (const file of files) assert.ok(fs.existsSync(path.join(root, new URL(file).pathname)), file);
+    for (const [, script] of read(html).matchAll(/<script src="([^"]+)"/g)) {
+      assert.ok(files.includes(new URL(script, url).href), script);
+    }
+  }
+});
+
 test("Decks: every language has a name and the same number of unique words", () => {
   for (const [key, category] of Object.entries(categories)) {
     for (const lang of languages) {
