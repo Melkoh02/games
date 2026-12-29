@@ -83,6 +83,19 @@ for (const { html, script, strings } of pages) {
   });
 }
 
+test("Installed app: opens the hub and its icons have the declared size", () => {
+  const manifest = JSON.parse(read("manifest.webmanifest"));
+  assert.equal(manifest.start_url, "/");
+  assert.equal(manifest.scope, "/");
+  for (const { src, sizes } of manifest.icons) {
+    const png = fs.readFileSync(path.join(root, src));
+    assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, sizes, src);
+  }
+  for (const { html } of pages) {
+    assert.match(read(html), /<link rel="manifest" href="(?:\.\.\/)?manifest\.webmanifest"/, html);
+  }
+});
+
 test("Decks: every language has a name and the same number of unique words", () => {
   for (const [key, category] of Object.entries(categories)) {
     for (const lang of languages) {
