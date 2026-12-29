@@ -76,13 +76,14 @@ for (const { html, script, strings } of pages) {
   });
 }
 
-test("Heads Up decks: every language has a name and unique words", () => {
+test("Heads Up decks: every language has a name and the same number of unique words", () => {
   for (const [key, category] of Object.entries(categories)) {
     for (const lang of languages) {
       const where = `${key}.${lang}`;
       assert.ok(category.labels[lang]?.trim(), `${where} has no name`);
       const words = category.words[lang] ?? [];
       assert.ok(words.length > 0, `${where} has no words`);
+      assert.equal(words.length, category.words.en.length, `${where} and English differ in length`);
       assert.ok(words.every((word) => word.trim()), `${where} has an empty word`);
       const repeated = words.filter((word, index) => words.indexOf(word) !== index);
       assert.deepEqual(repeated, [], `${where} repeats words`);
