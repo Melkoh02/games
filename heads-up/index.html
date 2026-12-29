@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Heads Up!</title>
+  <meta name="description" content="Put the phone on your forehead and guess the word your friends act out." />
+  <meta name="theme-color" content="#ffcf24" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400..700&display=swap" />
+  <link rel="stylesheet" href="../shared/base.css?v=1" />
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body>
+  <!-- Setup -->
+  <section id="screen-setup" class="screen setup">
+    <div class="setup-main">
+      <header class="setup-bar">
+        <a class="back-link" href="../">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4 6 10l6 6" /></svg>
+          <span data-i18n="allGames">All games</span>
+        </a>
+        <select id="lang-select" class="lang-select" aria-label="Language"></select>
+        <button id="btn-sound" class="icon-btn" type="button">
+          <svg viewBox="0 0 22 22" aria-hidden="true">
+            <path d="M3 8.5h3.5l4.5-4v13l-4.5-4H3Z" fill="currentColor" />
+            <path class="sound-waves" d="M14.5 8c1.5 1.8 1.5 4.2 0 6M17 5.5c3 3.2 3 7.8 0 11" />
+            <path class="sound-mute" d="m15 8.5 5 5m0-5-5 5" />
+          </svg>
+        </button>
+      </header>
+      <h1><bdi dir="ltr">Heads Up!</bdi></h1>
+      <h2 class="setup-label" id="decks-label" data-i18n="chooseCategory">Pick a deck</h2>
+      <div id="category-grid" class="decks" role="group" aria-labelledby="decks-label"></div>
+    </div>
+
+    <div class="setup-panel">
+      <div class="big-screen">
+        <h2 data-i18n="bigScreen">On a big screen</h2>
+        <p data-i18n="bigScreenHint">The guesser sits with their back to the screen. A friend keeps score on the keyboard.</p>
+        <dl>
+          <dt>→</dt><dd data-i18n="gotIt">Got it</dd>
+          <dt>←</dt><dd data-i18n="pass">Pass</dd>
+          <dt>Esc</dt><dd data-i18n="endRound">End the round</dd>
+        </dl>
+      </div>
+      <div class="times" role="group" data-i18n-label="roundTime">
+        <button type="button" data-duration="45" aria-pressed="false">45s</button>
+        <button type="button" data-duration="60" aria-pressed="true">60s</button>
+        <button type="button" data-duration="90" aria-pressed="false">90s</button>
+        <button type="button" data-duration="0" aria-pressed="false" data-i18n="noLimit">No limit</button>
+      </div>
+      <label class="tilt-option">
+        <span data-i18n="useTilt">Tilt to answer. Down: got it. Up: pass.</span>
+        <input id="toggle-tilt" type="checkbox" checked />
+      </label>
+      <button id="btn-start" class="btn-main" type="button" data-i18n="startGame">Start</button>
+    </div>
+  </section>
+
+  <!-- Countdown -->
+  <section id="screen-countdown" class="screen" hidden>
+    <div class="stage stage--countdown">
+      <div class="countdown-text">
+        <div class="countdown-number" id="countdown-number" aria-live="assertive">5</div>
+        <div>
+          <h2 data-i18n="putOnForehead">Phone on your forehead</h2>
+          <p class="nod-hint" data-i18n="nodHint">Nod down when you get it. Tip up to pass.</p>
+        </div>
+        <button id="btn-cancel-countdown" class="btn-outline" type="button" data-i18n="cancel">Cancel</button>
+      </div>
+      <svg class="countdown-art" viewBox="70 20 420 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <path d="M90 420V270C90 130 175 60 280 60s190 70 190 210v150Z" fill="#f0502b" />
+        <path d="M84 250C70 110 165 28 280 28s210 82 196 222c-36-80-96-100-196-100S120 170 84 250Z" fill="#1c1022" />
+        <g transform="rotate(-4 280 170)">
+          <rect x="92" y="82" width="376" height="176" rx="26" fill="#1c1022" />
+          <rect x="104" y="94" width="352" height="152" rx="16" fill="#ffcf24" />
+          <text x="280" y="205" text-anchor="middle">?</text>
+        </g>
+        <circle cx="205" cy="318" r="38" fill="#fff" />
+        <circle cx="355" cy="318" r="38" fill="#fff" />
+        <circle cx="211" cy="298" r="17" fill="#1c1022" />
+        <circle cx="349" cy="298" r="17" fill="#1c1022" />
+        <path d="M238 382c24 20 60 20 84 0" fill="none" stroke="#1c1022" stroke-width="11" stroke-linecap="round" />
+      </svg>
+    </div>
+  </section>
+
+  <!-- Gameplay -->
+  <section id="screen-play" class="screen" hidden>
+    <div class="stage stage--play">
+      <div class="time-fill" id="time-fill" aria-hidden="true"></div>
+      <div class="play-bar">
+        <span class="play-clock" id="timer-display">60</span>
+        <span><span data-i18n="scoreLabel">Score</span> <span id="score-display">0</span></span>
+        <button id="btn-end-round" class="btn-outline" type="button" data-i18n="end">End</button>
+      </div>
+      <div class="word-area" id="word-area" aria-live="polite"><div class="word" id="word"></div></div>
+      <div class="play-controls">
+        <button id="btn-pass" class="btn-pass" type="button" data-i18n="pass">Pass</button>
+        <button id="btn-correct" class="btn-correct" type="button" data-i18n="gotIt">Got it</button>
+      </div>
+      <div class="flash flash--correct" id="flash-correct" hidden>
+        <svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="m14 54 26 26 48-56" /></svg>
+        <span data-i18n="gotIt">Got it</span>
+      </div>
+      <div class="flash flash--pass" id="flash-pass" hidden>
+        <svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path d="m22 22 56 56m0-56L22 78" /></svg>
+        <span data-i18n="pass">Pass</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section id="screen-results" class="screen results" hidden>
+    <div class="results-score">
+      <h1><span id="results-heading"></span> <span class="results-deck" id="results-category"></span></h1>
+      <p><span class="results-number" id="results-score">0</span> <span data-i18n="guessedCorrectly">guessed right</span></p>
+    </div>
+    <div class="results-sheet">
+      <ul id="results-list"></ul>
+      <button id="btn-play-again" class="btn-main btn-main--ink" type="button" data-i18n="playAgain">Play again</button>
+      <div class="results-links">
+        <button id="btn-change-category" class="btn-outline" type="button" data-i18n="changeCategory">Change deck</button>
+        <a class="btn-outline" href="../" data-i18n="allGames">All games</a>
+      </div>
+    </div>
+  </section>
+
+  <script src="../shared/i18n.js?v=1"></script>
+  <script src="data.js?v=5"></script>
+  <script src="app.js?v=5"></script>
+</body>
+</html>

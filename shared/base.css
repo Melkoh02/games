@@ -1,0 +1,81 @@
+:root {
+  --ink: #1c1022;
+  --ink-soft: #43364b;
+  --pink: #f9b9d4;
+  --yellow: #ffcf24;
+  --yellow-light: #ffe58a;
+  --green: #0a6b47;
+  --tomato: #f0502b;
+  --white: #ffffff;
+  --display: "Anybody", "Noto Sans SC", "Noto Sans JP", "Noto Sans Devanagari", "Noto Kufi Arabic", system-ui, sans-serif;
+  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --tight: 0.92;
+}
+
+/* These scripts have marks above and below the letters that need more room */
+:lang(hi),
+:lang(ar) {
+  --tight: 1.3;
+}
+
+:lang(zh),
+:lang(ja) {
+  --tight: 1.1;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+}
+
+body {
+  background: var(--pink);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.lang-select {
+  height: 44px;
+  padding: 0 10px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
