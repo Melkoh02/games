@@ -227,6 +227,12 @@ input {
   text-align: center;
 }
 
+/* These buttons appear mid-screen, and iPhones sometimes paint only part of them.
+   A layer of their own makes the browser paint them whole. */
+.action-slot .btn-main {
+  will-change: transform;
+}
+
 .peek-body {
   flex: 1 1 0;
   min-height: 0;
