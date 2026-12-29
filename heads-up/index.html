@@ -10,7 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400..700&display=swap" />
   <link rel="stylesheet" href="../shared/base.css?v=1" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="../shared/game.css?v=1" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <!-- Setup -->
@@ -51,7 +52,7 @@
         <button type="button" data-duration="90" aria-pressed="false">90s</button>
         <button type="button" data-duration="0" aria-pressed="false" data-i18n="noLimit">No limit</button>
       </div>
-      <label class="tilt-option">
+      <label class="check-option tilt-option">
         <span data-i18n="useTilt">Tilt to answer. Down: got it. Up: pass.</span>
         <input id="toggle-tilt" type="checkbox" checked />
       </label>
@@ -129,7 +130,9 @@
   </section>
 
   <script src="../shared/i18n.js?v=1"></script>
-  <script src="data.js?v=6"></script>
-  <script src="app.js?v=5"></script>
+  <script src="../shared/fit-text.js?v=1"></script>
+  <script src="../shared/decks.js?v=1"></script>
+  <script src="strings.js?v=1"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

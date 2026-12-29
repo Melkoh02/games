@@ -15,7 +15,7 @@ function loadConst(file, name, globals = {}) {
 }
 
 const languages = loadConst("shared/i18n.js", "LANGUAGES").map((lang) => lang.code);
-const categories = loadConst("heads-up/data.js", "CATEGORIES");
+const categories = loadConst("shared/decks.js", "CATEGORIES");
 
 const pages = [
   {
@@ -31,11 +31,17 @@ const pages = [
   {
     html: "heads-up/index.html",
     script: "heads-up/app.js",
-    strings: loadConst("heads-up/data.js", "UI_STRINGS")
+    strings: loadConst("heads-up/strings.js", "UI_STRINGS")
+  },
+  {
+    html: "impostor/index.html",
+    script: "impostor/app.js",
+    strings: loadConst("impostor/strings.js", "UI_STRINGS")
   }
 ];
 
 const matches = (text, pattern) => [...text.matchAll(pattern)].map((match) => match[1]);
+const placeholders = (text) => matches(text, /\{(\w+)\}/g).sort();
 
 for (const { html, script, strings } of pages) {
   test(`${html}: every language has every string`, () => {
@@ -45,6 +51,7 @@ for (const { html, script, strings } of pages) {
       assert.deepEqual(Object.keys(strings[lang]).sort(), expected, lang);
       for (const [key, text] of Object.entries(strings[lang])) {
         assert.ok(text.trim(), `${lang}.${key} is empty`);
+        assert.deepEqual(placeholders(text), placeholders(strings.en[key]), `${lang}.${key} has other placeholders`);
       }
     }
   });
@@ -52,7 +59,7 @@ for (const { html, script, strings } of pages) {
   test(`${html}: every string it uses exists`, () => {
     const keys = [
       ...matches(read(html), /data-i18n(?:-label)?="([^"]+)"/g),
-      ...matches(read(script), /\bt\("([^"]+)"\)/g)
+      ...matches(read(script), /\bt\("([^"]+)"/g)
     ];
     assert.ok(keys.length > 0);
     for (const key of keys) assert.ok(key in strings.en, `missing string: ${key}`);
@@ -76,7 +83,7 @@ for (const { html, script, strings } of pages) {
   });
 }
 
-test("Heads Up decks: every language has a name and the same number of unique words", () => {
+test("Decks: every language has a name and the same number of unique words", () => {
   for (const [key, category] of Object.entries(categories)) {
     for (const lang of languages) {
       const where = `${key}.${lang}`;
