@@ -1,0 +1,91 @@
+// Consistency checks for the static site. Run with: node --test
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
+
+const root = path.join(__dirname, "..");
+const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
+
+// Run a browser script and return one of its top-level constants.
+function loadConst(file, name, globals = {}) {
+  const value = vm.runInNewContext(`${read(file)}\n;JSON.stringify(${name})`, globals);
+  return JSON.parse(value);
+}
+
+const languages = loadConst("shared/i18n.js", "LANGUAGES").map((lang) => lang.code);
+const categories = loadConst("heads-up/data.js", "CATEGORIES");
+
+const pages = [
+  {
+    html: "index.html",
+    script: "hub/hub.js",
+    strings: loadConst("hub/hub.js", "HUB_STRINGS", {
+      document: { getElementById() {} },
+      loadLanguage: () => "en",
+      setupLanguageSelect() {},
+      translatePage() {}
+    })
+  },
+  {
+    html: "heads-up/index.html",
+    script: "heads-up/app.js",
+    strings: loadConst("heads-up/data.js", "UI_STRINGS")
+  }
+];
+
+const matches = (text, pattern) => [...text.matchAll(pattern)].map((match) => match[1]);
+
+for (const { html, script, strings } of pages) {
+  test(`${html}: every language has every string`, () => {
+    assert.deepEqual(Object.keys(strings).sort(), [...languages].sort());
+    const expected = Object.keys(strings.en).sort();
+    for (const lang of languages) {
+      assert.deepEqual(Object.keys(strings[lang]).sort(), expected, lang);
+      for (const [key, text] of Object.entries(strings[lang])) {
+        assert.ok(text.trim(), `${lang}.${key} is empty`);
+      }
+    }
+  });
+
+  test(`${html}: every string it uses exists`, () => {
+    const keys = [
+      ...matches(read(html), /data-i18n(?:-label)?="([^"]+)"/g),
+      ...matches(read(script), /\bt\("([^"]+)"\)/g)
+    ];
+    assert.ok(keys.length > 0);
+    for (const key of keys) assert.ok(key in strings.en, `missing string: ${key}`);
+  });
+
+  test(`${html}: linked files exist`, () => {
+    const links = matches(read(html), /(?:href|src)="([^"]+)"/g).filter((link) => !/^(https?:|#)/.test(link));
+    assert.ok(links.length > 0);
+    for (const link of links) {
+      const target = path.join(root, path.dirname(html), link.split(/[?#]/)[0]);
+      const file = link.endsWith("/") ? path.join(target, "index.html") : target;
+      assert.ok(fs.existsSync(file), `broken link: ${link}`);
+    }
+  });
+
+  test(`${html}: elements its script looks up exist`, () => {
+    const ids = new Set(matches(read(html), /\bid="([^"]+)"/g));
+    const used = matches(read(script), /getElementById\("([^"]+)"\)/g);
+    assert.ok(used.length > 0);
+    for (const id of used) assert.ok(ids.has(id), `missing element: #${id}`);
+  });
+}
+
+test("Heads Up decks: every language has a name and unique words", () => {
+  for (const [key, category] of Object.entries(categories)) {
+    for (const lang of languages) {
+      const where = `${key}.${lang}`;
+      assert.ok(category.labels[lang]?.trim(), `${where} has no name`);
+      const words = category.words[lang] ?? [];
+      assert.ok(words.length > 0, `${where} has no words`);
+      assert.ok(words.every((word) => word.trim()), `${where} has an empty word`);
+      const repeated = words.filter((word, index) => words.indexOf(word) !== index);
+      assert.deepEqual(repeated, [], `${where} repeats words`);
+    }
+  }
+});
