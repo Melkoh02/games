@@ -1,19 +1,15 @@
 const PREP_SECONDS = 5;
-const STORAGE_LANG_KEY = "heads-up-lang";
+const FLASH_MS = 500;
 
-function detectInitialLanguage() {
-  try {
-    const saved = localStorage.getItem(STORAGE_LANG_KEY);
-    if (saved && UI_STRINGS[saved]) return saved;
-  } catch {
-    // Ignore storage access failures
-  }
-  const browserLang = (navigator.language || "en").slice(0, 2).toLowerCase();
-  return UI_STRINGS[browserLang] ? browserLang : "en";
-}
+// How far the screen faces the floor (-1) or the ceiling (1); 0 is upright.
+const TILT_TRIGGER = 0.6;
+const TILT_NEUTRAL = 0.34;
+
+// Phones and tablets tilt; computers use the keyboard.
+const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
 
 const state = {
-  lang: detectInitialLanguage(),
+  lang: loadLanguage(),
   selectedCategory: "people",
   roundDuration: 60,
   soundEnabled: true,
@@ -28,7 +24,7 @@ const state = {
   timeLeft: 60,
   prepTimerId: null,
   roundTimerId: null,
-  feedbackTimeoutId: null,
+  flashTimerId: null,
   tiltLocked: false,
   actionLocked: false,
   audioCtx: null
@@ -44,24 +40,23 @@ const screens = {
 const els = {
   langSelect: document.getElementById("lang-select"),
   categoryGrid: document.getElementById("category-grid"),
-  durationPills: document.querySelectorAll(".pill[data-duration]"),
+  durationButtons: document.querySelectorAll("[data-duration]"),
   toggleTilt: document.getElementById("toggle-tilt"),
   btnSound: document.getElementById("btn-sound"),
-  soundIcon: document.getElementById("sound-icon"),
   btnStart: document.getElementById("btn-start"),
   btnCancelCountdown: document.getElementById("btn-cancel-countdown"),
-  countdownCategory: document.getElementById("countdown-category-label"),
   countdownNumber: document.getElementById("countdown-number"),
   timerDisplay: document.getElementById("timer-display"),
-  timerBarTrack: document.getElementById("timer-bar-track"),
-  timerBarFill: document.getElementById("timer-bar-fill"),
+  timeFill: document.getElementById("time-fill"),
   scoreDisplay: document.getElementById("score-display"),
-  wordText: document.getElementById("word-text"),
-  feedbackLabel: document.getElementById("feedback-label"),
+  wordArea: document.getElementById("word-area"),
+  word: document.getElementById("word"),
+  flashCorrect: document.getElementById("flash-correct"),
+  flashPass: document.getElementById("flash-pass"),
   btnPass: document.getElementById("btn-pass"),
   btnCorrect: document.getElementById("btn-correct"),
   btnEndRound: document.getElementById("btn-end-round"),
-  resultsCategory: document.getElementById("results-category-label"),
+  resultsCategory: document.getElementById("results-category"),
   resultsHeading: document.getElementById("results-heading"),
   resultsScore: document.getElementById("results-score"),
   resultsList: document.getElementById("results-list"),
@@ -79,81 +74,55 @@ function getCategoryLabel(categoryKey) {
   return category.labels[state.lang] || category.labels.en;
 }
 
-function getCategoryDescription(categoryKey) {
-  const category = CATEGORIES[categoryKey];
-  return category.descriptions[state.lang] || category.descriptions.en;
-}
-
 function getCategoryWords(categoryKey) {
   const category = CATEGORIES[categoryKey];
   return category.words[state.lang] || category.words.en;
 }
 
-function renderLanguageOptions() {
-  els.langSelect.innerHTML = "";
-  LANGUAGES.forEach((lang) => {
-    const option = document.createElement("option");
-    option.value = lang.code;
-    option.textContent = `${lang.flag} ${lang.label}`;
-    option.selected = lang.code === state.lang;
-    els.langSelect.appendChild(option);
-  });
-}
-
 function renderCategories() {
-  els.categoryGrid.innerHTML = "";
-  Object.entries(CATEGORIES).forEach(([key, category]) => {
-    const btn = document.createElement("button");
-    const isSelected = key === state.selectedCategory;
-    btn.className = `category-card${isSelected ? " is-selected" : ""}`;
-    btn.type = "button";
-    btn.dataset.category = key;
-    btn.setAttribute("aria-pressed", String(isSelected));
+  els.categoryGrid.replaceChildren(
+    ...Object.keys(CATEGORIES).map((key) => {
+      const btn = document.createElement("button");
+      btn.className = "deck";
+      btn.type = "button";
+      btn.setAttribute("aria-pressed", String(key === state.selectedCategory));
 
-    const emoji = document.createElement("span");
-    emoji.className = "category-emoji";
-    emoji.textContent = category.emoji;
+      const name = document.createElement("span");
+      name.className = "deck-name";
+      name.textContent = getCategoryLabel(key);
 
-    const title = document.createElement("span");
-    title.className = "category-title";
-    title.textContent = getCategoryLabel(key);
+      const sample = document.createElement("span");
+      sample.className = "deck-sample";
+      sample.textContent = getCategoryWords(key).slice(0, 2).join(" / ");
 
-    const desc = document.createElement("span");
-    desc.className = "category-desc";
-    desc.textContent = getCategoryDescription(key);
-
-    btn.append(emoji, title, desc);
-    btn.addEventListener("click", () => {
-      state.selectedCategory = key;
-      els.categoryGrid.querySelectorAll(".category-card").forEach((card) => {
-        const active = card === btn;
-        card.classList.toggle("is-selected", active);
-        card.setAttribute("aria-pressed", String(active));
+      btn.append(name, sample);
+      btn.addEventListener("click", () => {
+        state.selectedCategory = key;
+        els.categoryGrid.querySelectorAll(".deck").forEach((deck) => {
+          deck.setAttribute("aria-pressed", String(deck === btn));
+        });
       });
-    });
-
-    els.categoryGrid.appendChild(btn);
-  });
+      return btn;
+    })
+  );
 }
 
-function applyTranslations() {
-  const langMeta = LANGUAGES.find((item) => item.code === state.lang) || LANGUAGES[0];
-  document.documentElement.lang = langMeta.code;
-  document.documentElement.dir = langMeta.dir;
+function renderSoundButton() {
+  els.btnSound.classList.toggle("is-muted", !state.soundEnabled);
+  els.btnSound.setAttribute("aria-label", state.soundEnabled ? t("soundOn") : t("soundOff"));
+}
 
-  document.querySelectorAll("[data-i18n]").forEach((el) => {
-    const key = el.dataset.i18n;
-    el.textContent = t(key);
-  });
-
-  els.btnSound.title = state.soundEnabled ? t("soundOn") : t("soundOff");
+function applyLanguage(code) {
+  state.lang = code;
+  translatePage(UI_STRINGS, code);
+  renderSoundButton();
   renderCategories();
 }
 
 function showScreen(name) {
   state.phase = name;
   Object.entries(screens).forEach(([key, el]) => {
-    el.classList.toggle("screen--active", key === name);
+    el.hidden = key !== name;
   });
 }
 
@@ -214,7 +183,7 @@ function playBeep(kind) {
 }
 
 async function requestTiltPermissionIfNeeded() {
-  if (!state.tiltEnabled) return;
+  if (!state.tiltEnabled || !isTouchDevice) return;
   if (
     typeof DeviceOrientationEvent !== "undefined" &&
     typeof DeviceOrientationEvent.requestPermission === "function"
@@ -234,10 +203,10 @@ async function requestTiltPermissionIfNeeded() {
 function clearTimers() {
   clearInterval(state.prepTimerId);
   clearInterval(state.roundTimerId);
-  clearTimeout(state.feedbackTimeoutId);
+  clearTimeout(state.flashTimerId);
   state.prepTimerId = null;
   state.roundTimerId = null;
-  state.feedbackTimeoutId = null;
+  state.flashTimerId = null;
 }
 
 function startCountdown() {
@@ -245,17 +214,15 @@ function startCountdown() {
   ensureAudioContext();
   requestTiltPermissionIfNeeded();
 
-  els.countdownCategory.textContent = getCategoryLabel(state.selectedCategory);
-
   state.prepLeft = PREP_SECONDS;
-  renderCountdownNumber(state.prepLeft);
+  els.countdownNumber.textContent = state.prepLeft;
   showScreen("countdown");
   playBeep("tick");
 
   state.prepTimerId = setInterval(() => {
     state.prepLeft -= 1;
     if (state.prepLeft > 0) {
-      renderCountdownNumber(state.prepLeft);
+      els.countdownNumber.textContent = state.prepLeft;
       playBeep("tick");
     } else {
       clearInterval(state.prepTimerId);
@@ -265,13 +232,6 @@ function startCountdown() {
   }, 1000);
 }
 
-function renderCountdownNumber(num) {
-  els.countdownNumber.textContent = num;
-  els.countdownNumber.style.animation = "none";
-  void els.countdownNumber.offsetWidth;
-  els.countdownNumber.style.animation = "";
-}
-
 function beginRound() {
   clearTimers();
   state.deck = shuffle(getCategoryWords(state.selectedCategory));
@@ -279,19 +239,21 @@ function beginRound() {
   state.history = [];
   state.score = 0;
   state.timeLeft = state.roundDuration;
-  state.tiltLocked = false;
+  // Locked until the phone is upright, so raising it doesn't count as an answer
+  state.tiltLocked = true;
   state.actionLocked = false;
 
-  screens.play.classList.remove("flash-correct", "flash-pass");
-  els.feedbackLabel.classList.remove("is-visible");
+  hideFlash();
+  els.timeFill.classList.remove("is-running");
   els.scoreDisplay.textContent = "0";
   updateTimerUI();
-  nextWord();
 
   showScreen("play");
+  nextWord();
   playBeep("go");
 
   if (state.roundDuration > 0) {
+    els.timeFill.classList.add("is-running");
     state.roundTimerId = setInterval(() => {
       state.timeLeft -= 1;
       updateTimerUI();
@@ -306,19 +268,43 @@ function beginRound() {
 }
 
 function updateTimerUI() {
-  if (state.roundDuration <= 0) {
-    els.timerDisplay.textContent = t("noLimit");
-    els.timerDisplay.classList.remove("is-low");
-    els.timerBarTrack.classList.add("is-hidden");
-    els.timerBarFill.style.width = "100%";
-    return;
-  }
+  const timed = state.roundDuration > 0;
+  els.timerDisplay.textContent = timed ? Math.max(0, state.timeLeft) : t("noLimit");
+  els.timerDisplay.classList.toggle("is-text", !timed);
+  els.timeFill.style.width = timed ? `${(state.timeLeft / state.roundDuration) * 100}%` : "100%";
+}
 
-  els.timerBarTrack.classList.remove("is-hidden");
-  els.timerDisplay.textContent = Math.max(0, state.timeLeft);
-  els.timerDisplay.classList.toggle("is-low", state.timeLeft <= 10);
-  const pct = Math.max(0, (state.timeLeft / state.roundDuration) * 100);
-  els.timerBarFill.style.width = `${pct}%`;
+// Break a word into the given number of lines, keeping the longest line short.
+function splitIntoLines(parts, lineCount) {
+  if (lineCount === 1) return [parts.join("").trim()];
+  let best = null;
+  for (let i = 1; i <= parts.length - lineCount + 1; i += 1) {
+    const lines = [parts.slice(0, i).join("").trim(), ...splitIntoLines(parts.slice(i), lineCount - 1)];
+    const longest = Math.max(...lines.map((line) => line.length));
+    if (!best || longest < best.longest) best = { lines, longest };
+  }
+  return best.lines;
+}
+
+// Use whichever line count (up to three) lets the word be drawn largest.
+function fitWord() {
+  const parts = state.currentWord.match(/[^\s・·]+[\s・·]*/g);
+  const { word, wordArea } = els;
+  let best = null;
+  for (let lineCount = 1; lineCount <= Math.min(3, parts.length); lineCount += 1) {
+    const lines = splitIntoLines(parts, lineCount);
+    const longest = Math.max(...lines.map((line) => line.length));
+    const text = lines.join("\n");
+    const stretch = longest <= 6 ? "125%" : longest <= 10 ? "100%" : "80%";
+    word.textContent = text;
+    word.style.fontStretch = stretch;
+    word.style.fontSize = "100px";
+    const scale = Math.min(wordArea.clientWidth / word.offsetWidth, wordArea.clientHeight / word.offsetHeight);
+    if (!best || scale > best.scale) best = { text, stretch, scale };
+  }
+  word.textContent = best.text;
+  word.style.fontStretch = best.stretch;
+  word.style.fontSize = `${Math.floor(best.scale * 96)}px`;
 }
 
 function nextWord() {
@@ -328,7 +314,7 @@ function nextWord() {
   }
   state.currentWord = state.deck[state.deckIndex];
   state.deckIndex += 1;
-  els.wordText.textContent = state.currentWord;
+  fitWord();
 }
 
 function handleAnswer(correct) {
@@ -343,27 +329,18 @@ function handleAnswer(correct) {
   }
 
   playBeep(correct ? "correct" : "pass");
-  flashStage(correct);
+  (correct ? els.flashCorrect : els.flashPass).hidden = false;
 
-  setTimeout(() => {
-    if (state.phase === "play") {
-      nextWord();
-      state.actionLocked = false;
-    }
-  }, 260);
+  state.flashTimerId = setTimeout(() => {
+    hideFlash();
+    nextWord();
+    state.actionLocked = false;
+  }, FLASH_MS);
 }
 
-function flashStage(correct) {
-  clearTimeout(state.feedbackTimeoutId);
-  screens.play.classList.remove("flash-correct", "flash-pass");
-  screens.play.classList.add(correct ? "flash-correct" : "flash-pass");
-  els.feedbackLabel.textContent = correct ? t("gotIt") : t("pass");
-  els.feedbackLabel.classList.add("is-visible");
-
-  state.feedbackTimeoutId = setTimeout(() => {
-    screens.play.classList.remove("flash-correct", "flash-pass");
-    els.feedbackLabel.classList.remove("is-visible");
-  }, 350);
+function hideFlash() {
+  els.flashCorrect.hidden = true;
+  els.flashPass.hidden = true;
 }
 
 function finishRound() {
@@ -374,93 +351,56 @@ function finishRound() {
   els.resultsHeading.textContent = expired ? t("timesUp") : t("roundComplete");
   els.resultsCategory.textContent = getCategoryLabel(state.selectedCategory);
   els.resultsScore.textContent = String(state.score);
-  els.resultsList.innerHTML = "";
+  els.resultsList.replaceChildren(...state.history.map(createResultItem));
 
   if (state.history.length === 0) {
     const empty = document.createElement("li");
-    empty.className = "results-item results-item--pass";
+    empty.className = "results-item";
     empty.textContent = t("noWords");
-    els.resultsList.appendChild(empty);
-  } else {
-    state.history.forEach((entry) => {
-      const li = document.createElement("li");
-      li.className = `results-item ${
-        entry.correct ? "results-item--correct" : "results-item--pass"
-      }`;
-
-      const wordSpan = document.createElement("span");
-      wordSpan.textContent = entry.word;
-
-      const badge = document.createElement("span");
-      badge.className = `results-badge ${
-        entry.correct ? "results-badge--correct" : "results-badge--pass"
-      }`;
-      badge.textContent = entry.correct ? t("gotItBadge") : t("passedBadge");
-
-      li.append(wordSpan, badge);
-      els.resultsList.appendChild(li);
-    });
+    els.resultsList.append(empty);
   }
 
   showScreen("results");
 }
 
-function handleOrientation(event) {
-  if (state.phase !== "play" || !state.tiltEnabled) return;
-  const gamma = event.gamma;
-  const beta = event.beta;
-  if (gamma === null && beta === null) return;
+function createResultItem({ word, correct }) {
+  const li = document.createElement("li");
+  li.className = `results-item${correct ? " is-correct" : ""}`;
 
-  const isLandscape = window.innerWidth > window.innerHeight;
-  const angle = isLandscape ? gamma : beta;
-  if (angle === null) return;
+  const wordSpan = document.createElement("span");
+  wordSpan.textContent = word;
 
-  if (!state.tiltLocked) {
-    if (isLandscape) {
-      if (angle > -35 && angle < 35) return;
-      if (angle < -115 || (angle > 35 && angle < 65)) {
-        state.tiltLocked = true;
-        handleAnswer(true);
-      } else if (angle > 115 || (angle < -35 && angle > -65)) {
-        state.tiltLocked = true;
-        handleAnswer(false);
-      }
-    } else {
-      if (angle > 128) {
-        state.tiltLocked = true;
-        handleAnswer(true);
-      } else if (angle < 52) {
-        state.tiltLocked = true;
-        handleAnswer(false);
-      }
-    }
-  } else {
-    if (isLandscape) {
-      if (Math.abs(angle) >= 72 && Math.abs(angle) <= 108) {
-        state.tiltLocked = false;
-      }
-    } else if (angle >= 70 && angle <= 110) {
-      state.tiltLocked = false;
-    }
+  const verdict = document.createElement("span");
+  verdict.className = "results-verdict";
+  const flash = correct ? els.flashCorrect : els.flashPass;
+  verdict.append(correct ? t("gotItBadge") : t("passedBadge"), flash.querySelector(".mark").cloneNode(true));
+
+  li.append(wordSpan, verdict);
+  return li;
+}
+
+function handleOrientation({ beta, gamma }) {
+  if (state.phase !== "play" || !state.tiltEnabled || !isTouchDevice) return;
+  if (beta === null || gamma === null) return;
+
+  // Works however the phone is turned, because it only looks at where the screen faces
+  const toRadians = Math.PI / 180;
+  const facing = Math.cos(beta * toRadians) * Math.cos(gamma * toRadians);
+
+  if (state.tiltLocked) {
+    if (Math.abs(facing) <= TILT_NEUTRAL) state.tiltLocked = false;
+  } else if (Math.abs(facing) >= TILT_TRIGGER) {
+    state.tiltLocked = true;
+    handleAnswer(facing < 0);
   }
 }
 
 // Event Listeners
-els.langSelect.addEventListener("change", () => {
-  state.lang = els.langSelect.value;
-  try {
-    localStorage.setItem(STORAGE_LANG_KEY, state.lang);
-  } catch {
-    // Ignore storage access failures
-  }
-  applyTranslations();
-});
-
-els.durationPills.forEach((pill) => {
-  pill.addEventListener("click", () => {
-    state.roundDuration = Number(pill.dataset.duration);
-    els.durationPills.forEach((p) => {
-      p.classList.toggle("is-selected", p === pill);
+els.durationButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    state.roundDuration = Number(button.dataset.duration);
+    els.durationButtons.forEach((other) => {
+      other.setAttribute("aria-pressed", String(other === button));
     });
   });
 });
@@ -471,8 +411,7 @@ els.toggleTilt.addEventListener("change", () => {
 
 els.btnSound.addEventListener("click", () => {
   state.soundEnabled = !state.soundEnabled;
-  els.soundIcon.textContent = state.soundEnabled ? "🔊" : "🔇";
-  els.btnSound.title = state.soundEnabled ? t("soundOn") : t("soundOff");
+  renderSoundButton();
 });
 
 els.btnStart.addEventListener("click", startCountdown);
@@ -489,8 +428,16 @@ els.btnPlayAgain.addEventListener("click", startCountdown);
 els.btnChangeCategory.addEventListener("click", () => showScreen("setup"));
 
 window.addEventListener("deviceorientation", handleOrientation);
+window.addEventListener("resize", () => {
+  if (state.phase === "play") fitWord();
+});
+document.fonts?.addEventListener("loadingdone", () => {
+  if (state.phase === "play") fitWord();
+});
 window.addEventListener("keydown", (event) => {
   if (state.phase !== "play") return;
+  // Let Space and Enter press a focused button as usual
+  if ((event.code === "Space" || event.code === "Enter") && event.target.closest("button")) return;
   if (event.code === "ArrowRight" || event.code === "Space" || event.code === "Enter") {
     event.preventDefault();
     handleAnswer(true);
@@ -503,5 +450,5 @@ window.addEventListener("keydown", (event) => {
 });
 
 // Initialize UI
-renderLanguageOptions();
-applyTranslations();
+setupLanguageSelect(els.langSelect, state.lang, applyLanguage);
+applyLanguage(state.lang);

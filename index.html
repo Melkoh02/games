@@ -2,118 +2,57 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Heads Up! Party Game</title>
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Games</title>
+  <meta name="description" content="Games to play together, right in the browser." />
+  <meta name="theme-color" content="#f9b9d4" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400..700&display=swap" />
+  <link rel="stylesheet" href="shared/base.css?v=1" />
+  <link rel="stylesheet" href="hub/hub.css?v=1" />
 </head>
 <body>
-  <div id="app" class="app">
-    <!-- Setup Screen -->
-    <section id="screen-setup" class="screen screen--active" aria-label="Game Setup">
-      <header class="setup-header">
-        <div class="brand">
-          <span class="brand-badge" data-i18n="badge">PARTY GAME</span>
-          <h1 data-i18n="title">Heads Up!</h1>
-          <p class="subtitle" data-i18n="subtitle">Pick a deck, tap Start, and place the phone on your forehead.</p>
-        </div>
-        <div class="header-actions">
-          <select id="lang-select" class="lang-select" aria-label="Language"></select>
-          <button id="btn-sound" class="icon-btn" type="button" aria-label="Toggle sound effects" title="Sound On">
-            <span id="sound-icon">🔊</span>
-          </button>
-        </div>
-      </header>
+  <div class="hub">
+    <header class="hub-header">
+      <h1 data-i18n="title">Games</h1>
+      <div class="hub-intro">
+        <p data-i18n="tagline">Play together, right in the browser. Nothing to install.</p>
+        <select id="lang-select" class="lang-select" aria-label="Language"></select>
+      </div>
+    </header>
 
-      <main class="setup-main">
-        <div class="section-label" data-i18n="chooseCategory">Choose a Category</div>
-        <div id="category-grid" class="category-grid" role="radiogroup" aria-label="Categories"></div>
-
-        <div class="options-row">
-          <div class="duration-picker">
-            <span class="section-label" data-i18n="roundTime">Round Time</span>
-            <div class="pill-group" role="group" aria-label="Round duration">
-              <button class="pill" type="button" data-duration="45">45s</button>
-              <button class="pill is-selected" type="button" data-duration="60">60s</button>
-              <button class="pill" type="button" data-duration="90">90s</button>
-              <button class="pill" type="button" data-duration="0" data-i18n="noLimit">No Limit</button>
-            </div>
+    <!-- Each game is one .game link. Give it its own --game-bg and --game-fg. -->
+    <main class="games">
+      <a class="game game--featured" href="heads-up/" style="--game-bg: var(--yellow); --game-fg: var(--ink)">
+        <div class="game-text">
+          <h2><bdi dir="ltr">Heads Up!</bdi></h2>
+          <p data-i18n="headsUpBlurb">The phone goes on your forehead. Your friends describe or act out the word on it. Guess as many as you can.</p>
+          <div class="game-cta">
+            <span class="game-play" data-i18n="play">Play</span>
+            <span class="game-players" data-i18n="headsUpPlayers">2 or more players, one phone</span>
           </div>
-
-          <label class="toggle-option" for="toggle-tilt">
-            <input id="toggle-tilt" type="checkbox" checked />
-            <span data-i18n="useTilt">Use phone tilt (Down = Got it, Up = Pass)</span>
-          </label>
         </div>
-      </main>
-
-      <footer class="setup-footer">
-        <button id="btn-start" class="btn-start" type="button" data-i18n="startGame">
-          Start Game
-        </button>
-      </footer>
-    </section>
-
-    <!-- Countdown Screen -->
-    <section id="screen-countdown" class="screen screen--countdown" aria-label="Get Ready Countdown">
-      <div class="countdown-content">
-        <p class="countdown-category" id="countdown-category-label">Famous People</p>
-        <h2 class="countdown-instruction" data-i18n="putOnForehead">Put the phone on your forehead!</h2>
-        <div class="countdown-number" id="countdown-number" aria-live="assertive">5</div>
-        <p class="countdown-hint" data-i18n="wordAppears">Word appears when timer hits zero</p>
-        <button id="btn-cancel-countdown" class="btn-ghost" type="button" data-i18n="cancel">Cancel</button>
-      </div>
-    </section>
-
-    <!-- Gameplay Screen -->
-    <section id="screen-play" class="screen screen--play" aria-label="Gameplay">
-      <div class="play-topbar">
-        <div class="timer-pill" id="timer-display">60</div>
-        <div class="score-pill"><span data-i18n="scoreLabel">Score</span>: <span id="score-display">0</span></div>
-        <button id="btn-end-round" class="btn-end" type="button" data-i18n="end">End</button>
-      </div>
-
-      <div class="timer-bar-track" id="timer-bar-track" aria-hidden="true">
-        <div class="timer-bar-fill" id="timer-bar-fill"></div>
-      </div>
-
-      <div class="word-stage" id="word-stage">
-        <div class="feedback-label" id="feedback-label"></div>
-        <div class="word-card" id="word-text" aria-live="polite">Ready</div>
-      </div>
-
-      <div class="play-controls">
-        <button id="btn-pass" class="action-zone action-zone--pass" type="button">
-          <span class="action-title" data-i18n="pass">PASS</span>
-          <span class="action-sub" data-i18n="passHint">Tap left or tilt up</span>
-        </button>
-        <button id="btn-correct" class="action-zone action-zone--correct" type="button">
-          <span class="action-title" data-i18n="gotIt">GOT IT!</span>
-          <span class="action-sub" data-i18n="gotItHint">Tap right or tilt down</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- Results Screen -->
-    <section id="screen-results" class="screen screen--results" aria-label="Round Results">
-      <div class="results-card">
-        <p class="results-category" id="results-category-label">Famous People</p>
-        <h2 class="results-heading" id="results-heading">Time's Up!</h2>
-        <div class="results-score-box">
-          <span class="results-score-num" id="results-score">0</span>
-          <span class="results-score-label" data-i18n="guessedCorrectly">Guessed Correctly</span>
-        </div>
-
-        <ul class="results-list" id="results-list" aria-label="Words from this round"></ul>
-
-        <div class="results-actions">
-          <button id="btn-play-again" class="btn-start" type="button" data-i18n="playAgain">Play Again</button>
-          <button id="btn-change-category" class="btn-secondary" type="button" data-i18n="changeCategory">Change Category</button>
-        </div>
-      </div>
-    </section>
+        <svg class="game-art" viewBox="0 0 560 420" aria-hidden="true">
+          <path d="M90 420V270C90 130 175 60 280 60s190 70 190 210v150Z" fill="#f0502b" />
+          <path d="M84 250C70 110 165 28 280 28s210 82 196 222c-36-80-96-100-196-100S120 170 84 250Z" fill="#1c1022" />
+          <g transform="rotate(-4 280 170)">
+            <rect x="92" y="82" width="376" height="176" rx="26" fill="#1c1022" />
+            <rect x="104" y="94" width="352" height="152" rx="16" fill="#fff" />
+            <text class="game-art-word" x="280" y="189" text-anchor="middle" data-i18n="headsUpSample">Penguin</text>
+          </g>
+          <circle cx="205" cy="318" r="38" fill="#fff" />
+          <circle cx="355" cy="318" r="38" fill="#fff" />
+          <circle cx="211" cy="298" r="17" fill="#1c1022" />
+          <circle cx="349" cy="298" r="17" fill="#1c1022" />
+          <path d="M238 382c24 20 60 20 84 0" fill="none" stroke="#1c1022" stroke-width="11" stroke-linecap="round" />
+        </svg>
+      </a>
+    </main>
+    <p data-i18n="moreSoon">More games are on the way.</p>
   </div>
 
-  <script src="data.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="shared/i18n.js?v=1"></script>
+  <script src="hub/hub.js?v=1"></script>
 </body>
 </html>
