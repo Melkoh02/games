@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-29
+
+### Added
+
+- Games can be added to a phone's home screen as one app. It opens on the hub, full screen, with both games inside.
+- An app icon, also shown in the browser tab.
+
 ## [1.2.1] - 2026-12-29
 
 ### Fixed
@@ -52,6 +59,7 @@ First versioned release. The site is now a games hub at [games.melkoh.dev](https
 - Tilting to answer now works whichever way round the phone is held.
 - Raising the phone at the start of a round no longer counts as an answer.
 
+[1.3.0]: https://github.com/Melkoh02/games/releases/tag/v1.3.0
 [1.2.1]: https://github.com/Melkoh02/games/releases/tag/v1.2.1
 [1.2.0]: https://github.com/Melkoh02/games/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Melkoh02/games/releases/tag/v1.1.0
