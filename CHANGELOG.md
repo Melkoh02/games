@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-29
+
+### Added
+
+- Four new Heads Up decks: Countries, Video Games, Fairy Tales & Myths, and Nature & Weather.
+- 25 more words in each of the 12 existing decks, so every deck now has 50 words in all 10 languages.
+
+### Changed
+
+- Deck cards are slightly shorter on large screens, so all 16 decks fit without scrolling on most of them.
+
 ## [1.0.0] - 2026-12-29
 
 First versioned release. The site is now a games hub at [games.melkoh.dev](https://games.melkoh.dev/), with Heads Up as its first game.
@@ -24,4 +35,5 @@ First versioned release. The site is now a games hub at [games.melkoh.dev](https
 - Tilting to answer now works whichever way round the phone is held.
 - Raising the phone at the start of a round no longer counts as an answer.
 
+[1.1.0]: https://github.com/Melkoh02/games/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Melkoh02/games/releases/tag/v1.0.0
