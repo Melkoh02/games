@@ -1,0 +1,659 @@
+:root {
+  --blue: #2743d9;
+  --blue-deep: #1b31ab;
+}
+
+body {
+  background: var(--blue);
+  color: var(--white);
+}
+
+/* Safari blocks typing where selection is off */
+input {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.lang-select {
+  border-color: var(--white);
+  background: var(--blue);
+  color: var(--white);
+}
+
+.title {
+  font-family: var(--display);
+  font-weight: 900;
+  font-stretch: 115%;
+  line-height: max(0.95, var(--tight));
+  letter-spacing: -0.02em;
+}
+
+.title--huge {
+  font-size: 68px;
+}
+
+.title--big {
+  font-size: 44px;
+}
+
+.title--end {
+  font-size: 58px;
+}
+
+/* Letters in these scripts join up or carry marks, so keep natural spacing */
+:lang(ar) .title,
+:lang(hi) .title,
+:lang(ar) .setup h1,
+:lang(hi) .setup h1 {
+  letter-spacing: 0;
+}
+
+.setup h1 {
+  line-height: max(0.9, var(--tight));
+}
+
+.intro {
+  max-width: 560px;
+}
+
+.setup .intro {
+  margin-top: 12px;
+}
+
+.lead {
+  max-width: 460px;
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.small {
+  font-size: 16px;
+}
+
+/* ---------------- Setup ---------------- */
+.players,
+.decks {
+  grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr));
+}
+
+.players {
+  display: grid;
+  gap: 10px;
+}
+
+/* Let the names share one grid with the add button */
+#player-list {
+  display: contents;
+}
+
+.player {
+  min-width: 0;
+  height: 50px;
+  display: flex;
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--ink);
+}
+
+.player:focus-within {
+  outline: 3px solid var(--yellow);
+}
+
+.player input {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  padding-inline-start: 14px;
+  border: 0;
+  border-radius: 14px;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.player input::placeholder {
+  color: #6a5c72;
+  opacity: 1;
+}
+
+.player button {
+  flex: none;
+  width: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #6a5c72;
+  display: grid;
+  place-items: center;
+}
+
+.player svg {
+  width: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.add-player {
+  min-height: 50px;
+  padding: 4px 10px;
+  border: 2px dashed var(--white);
+  border-radius: 14px;
+  background: transparent;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.decks-head {
+  margin: 20px 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.decks-head .setup-label {
+  margin: 0;
+}
+
+.decks-head .btn-outline {
+  flex: none;
+}
+
+.deck {
+  min-height: 64px;
+  padding: 12px 14px;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  background: var(--blue-deep);
+  color: var(--white);
+}
+
+.deck[aria-pressed="true"] {
+  background: var(--white);
+  color: var(--ink);
+}
+
+.deck-name {
+  min-width: 0;
+  font-size: 19px;
+}
+
+.deck svg {
+  flex: none;
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 16;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.deck[aria-pressed="false"] svg {
+  visibility: hidden;
+}
+
+/* ---------------- Rounds ---------------- */
+.stack {
+  padding: max(12px, var(--safe-t)) max(16px, var(--safe-r)) max(18px, var(--safe-b)) max(16px, var(--safe-l));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.round-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 700;
+}
+
+.round-bar--end {
+  justify-content: flex-end;
+}
+
+.action-slot {
+  flex: none;
+  min-height: 62px;
+  display: grid;
+  align-items: center;
+  text-align: center;
+}
+
+.peek-body {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.peek-turn {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.peek-turn h1 {
+  white-space: nowrap;
+}
+
+.peek-turn p {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* The word and the impostor look the same from across the table: only the text differs. */
+.peek-card {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  padding: 20px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--white);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.peek-face {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 260px;
+  max-width: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 13;
+  stroke-linecap: round;
+}
+
+.peek-secret {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.peek-lead {
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.peek-word-area {
+  flex: 0 1 170px;
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.peek-word {
+  width: max-content;
+  font-family: var(--display);
+  font-weight: 900;
+  line-height: max(0.95, var(--tight));
+  letter-spacing: -0.02em;
+  white-space: pre;
+}
+
+:lang(ar) .peek-word,
+:lang(hi) .peek-word {
+  letter-spacing: 0;
+}
+
+.peek-hold {
+  flex: none;
+  width: 100%;
+  min-height: 84px;
+  padding: 10px;
+  border-radius: 18px;
+  background: var(--yellow);
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.peek-card.is-open .peek-hold {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.results--blue {
+  background: var(--blue);
+}
+
+.results-top {
+  min-width: 0;
+  padding: max(12px, var(--safe-t)) max(16px, var(--safe-r)) 18px max(16px, var(--safe-l));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.results-top--end {
+  padding: max(28px, var(--safe-t)) max(20px, var(--safe-r)) 24px max(20px, var(--safe-l));
+}
+
+/* On very small phones the sheet scrolls instead of squeezing its list away */
+.results-sheet {
+  color: var(--ink);
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.results-sheet ul {
+  flex-basis: auto;
+  min-height: 104px;
+}
+
+.results-sheet li {
+  border-bottom: 1px solid #e3dce6;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.order-check {
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.order-check:focus-visible {
+  outline-offset: -3px;
+}
+
+.order-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.order-number {
+  flex: none;
+  width: 28px;
+  color: var(--blue);
+  font-family: var(--display);
+  font-weight: 900;
+}
+
+.vote-list {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(76px, 1fr);
+  gap: 10px;
+}
+
+.vote-list button {
+  min-width: 0;
+  padding: 10px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--blue-deep);
+  color: var(--white);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 28px;
+  line-height: max(1, var(--tight));
+}
+
+.vote-list button:focus-visible {
+  outline-offset: -5px;
+}
+
+.vote-list button[aria-pressed="true"] {
+  background: var(--white);
+  color: var(--ink);
+}
+
+.caught-art {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+}
+
+.caught-sheet {
+  flex: none;
+  justify-content: center;
+  gap: 14px;
+}
+
+.caught-answers {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.caught-answers button {
+  min-height: 64px;
+  padding: 6px;
+  border: 0;
+  border-radius: 16px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.btn-wrong {
+  background: var(--ink);
+  color: var(--yellow);
+}
+
+.btn-right {
+  background: var(--green);
+  color: var(--white);
+}
+
+.caught-answers button:focus-visible {
+  outline-color: var(--ink);
+}
+
+.is-group-win {
+  background: var(--green);
+}
+
+.is-impostor-win {
+  background: var(--tomato);
+  color: var(--ink);
+}
+
+.points-label {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.score-row {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.score-name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.score-gain {
+  color: var(--green);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.score-total {
+  min-width: 32px;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 24px;
+  text-align: end;
+}
+
+.on-computer {
+  display: none;
+}
+
+@media (max-width: 340px) {
+  .title--huge {
+    font-size: 52px;
+  }
+
+  .title--end {
+    font-size: 44px;
+  }
+}
+
+/* ---------------- Side by side: desktop, tablets, and phones held sideways ---------------- */
+@media (min-width: 820px), (orientation: landscape) and (max-height: 500px) {
+  .peek-body {
+    flex-direction: row;
+  }
+
+  .peek-turn {
+    flex: 0 0 40%;
+  }
+
+  .results-top {
+    flex: 0 0 46%;
+    overflow-y: auto;
+  }
+
+  .results-top--end {
+    justify-content: center;
+  }
+
+  .caught-sheet {
+    flex: 0 0 54%;
+    overflow-y: auto;
+  }
+
+  .vote-list {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .stack {
+    gap: 10px;
+  }
+
+  .title--huge {
+    font-size: 48px;
+  }
+
+  .title--big,
+  .title--end {
+    font-size: 34px;
+  }
+
+  .peek-card {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .peek-secret {
+    gap: 4px;
+  }
+
+  .peek-hold {
+    min-height: 56px;
+  }
+}
+
+@media (min-width: 820px) and (min-height: 560px) {
+  .title--huge {
+    font-size: clamp(80px, 9.4vw, 120px);
+  }
+
+  .title--big {
+    font-size: clamp(56px, 6vw, 76px);
+  }
+
+  .title--end {
+    font-size: clamp(64px, 7.8vw, 100px);
+  }
+
+  .players,
+  .decks {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  }
+
+  .deck {
+    min-height: 72px;
+  }
+
+  .stack {
+    padding: 28px 36px;
+  }
+
+  .peek-body {
+    gap: 36px;
+  }
+
+  .peek-word-area {
+    flex-basis: 260px;
+  }
+
+  .results-top {
+    padding: 28px 36px;
+  }
+
+  .results--blue .title {
+    margin-top: auto;
+  }
+
+  .results--blue .results-top::after {
+    content: "";
+    margin-bottom: auto;
+  }
+
+  .results-top .lead {
+    font-size: 24px;
+  }
+
+  .vote-list {
+    grid-auto-rows: minmax(84px, 1fr);
+  }
+}
+
+@media (pointer: fine) {
+  .on-phone {
+    display: none;
+  }
+
+  .on-computer {
+    display: inline;
+  }
+}

@@ -1,35 +1,12 @@
-:root {
-  --safe-t: env(safe-area-inset-top, 0px);
-  --safe-r: env(safe-area-inset-right, 0px);
-  --safe-b: env(safe-area-inset-bottom, 0px);
-  --safe-l: env(safe-area-inset-left, 0px);
-}
-
-html,
-body {
-  height: 100%;
-  overflow: hidden;
-}
-
 body {
   background: var(--yellow);
-  user-select: none;
-  -webkit-user-select: none;
 }
 
-.screen {
-  height: 100dvh;
-}
-
-.icon-btn,
-.btn-outline {
+.icon-btn {
   border: 2px solid var(--ink);
   border-radius: 12px;
   background: transparent;
   color: var(--ink);
-}
-
-.icon-btn {
   flex: none;
   width: 44px;
   height: 44px;
@@ -42,33 +19,6 @@ body {
   width: 22px;
 }
 
-.btn-outline {
-  min-height: 44px;
-  padding: 4px 18px;
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.btn-main {
-  flex: none;
-  min-height: 62px;
-  padding: 6px 16px;
-  border: 0;
-  border-radius: 16px;
-  background: var(--yellow);
-  color: var(--ink);
-  font-family: var(--display);
-  font-weight: 900;
-  font-size: 24px;
-  line-height: var(--tight);
-}
-
-.btn-main--ink {
-  background: var(--ink);
-  color: var(--yellow);
-}
-
-.back-link svg,
 .icon-btn path,
 .mark {
   fill: none;
@@ -86,47 +36,6 @@ body {
   stroke-width: 16;
 }
 
-/* ---------------- Setup ---------------- */
-.setup {
-  display: flex;
-  flex-direction: column;
-}
-
-.setup-main {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 0;
-  overflow-y: auto;
-  padding: max(12px, var(--safe-t)) max(16px, var(--safe-r)) 18px max(16px, var(--safe-l));
-}
-
-.setup-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.back-link {
-  margin-inline-end: auto;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: inherit;
-  font-weight: 600;
-  line-height: 1.15;
-  text-decoration: none;
-}
-
-.back-link svg {
-  flex: none;
-  width: 20px;
-}
-
-[dir="rtl"] .back-link svg {
-  transform: scaleX(-1);
-}
-
 .sound-mute,
 .icon-btn.is-muted .sound-waves {
   display: none;
@@ -136,73 +45,14 @@ body {
   display: inline;
 }
 
-.setup h1 {
-  margin-top: 14px;
-  font-family: var(--display);
-  font-weight: 900;
-  font-stretch: 115%;
-  font-size: clamp(40px, 12.8vw, 50px);
-  line-height: 0.9;
-  letter-spacing: -0.02em;
-}
-
-.setup-label {
-  margin: 16px 0 12px;
-  font-size: 17px;
-  font-weight: 600;
-}
-
-.decks {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
-  gap: 10px;
-}
-
-.deck {
-  min-width: 0;
-  min-height: 98px;
-  padding: 14px;
-  border: 0;
-  border-radius: 16px;
-  background: var(--yellow-light);
-  color: var(--ink);
-  text-align: start;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-}
-
 .deck[aria-pressed="true"] {
   background: var(--ink);
   color: var(--white);
 }
 
-.deck-name {
-  max-width: 100%;
-  font-family: var(--display);
-  font-weight: 800;
-  font-stretch: 85%;
-  font-size: 21px;
-  line-height: max(1.02, var(--tight));
-  overflow-wrap: break-word;
-}
-
 .deck-sample {
   font-size: 14px;
   line-height: 1.25;
-}
-
-.setup-panel {
-  flex: none;
-  padding: 14px max(16px, var(--safe-r)) max(18px, var(--safe-b)) max(16px, var(--safe-l));
-  border-radius: 24px 24px 0 0;
-  background: var(--ink);
-  color: var(--white);
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 12px;
 }
 
 .times {
@@ -226,28 +76,6 @@ body {
 .times button[aria-pressed="true"] {
   background: var(--white);
   color: var(--ink);
-}
-
-.tilt-option {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 16px;
-  line-height: 1.3;
-}
-
-.tilt-option input {
-  flex: none;
-  width: 26px;
-  height: 26px;
-  margin: 0;
-  accent-color: var(--yellow);
-}
-
-.big-screen {
-  display: none;
 }
 
 /* ---------------- Countdown and gameplay ---------------- */
@@ -463,13 +291,6 @@ body {
   color: var(--yellow);
 }
 
-/* ---------------- Results ---------------- */
-.results {
-  background: var(--pink);
-  display: flex;
-  flex-direction: column;
-}
-
 .results-score {
   padding: max(16px, var(--safe-t)) max(20px, var(--safe-r)) 20px max(20px, var(--safe-l));
   display: flex;
@@ -506,26 +327,6 @@ body {
   line-height: 0.8;
 }
 
-.results-sheet {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 0;
-  padding: 16px max(20px, var(--safe-r)) max(16px, var(--safe-b)) max(20px, var(--safe-l));
-  border-radius: 24px 24px 0 0;
-  background: var(--white);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.results-sheet ul {
-  flex: 1 1 0;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 0;
-  list-style: none;
-}
-
 .results-item {
   min-height: 48px;
   padding: 6px 0;
@@ -556,63 +357,20 @@ body {
   width: 20px;
 }
 
-.results-links {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.results-links .btn-outline {
-  min-height: 48px;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  line-height: 1.15;
-  text-decoration: none;
-}
-
 /* ---------------- Side by side: desktop, tablets, and phones held sideways ---------------- */
 @media (min-width: 820px), (orientation: landscape) and (max-height: 500px) {
-  .setup,
-  .results {
-    flex-direction: row;
-  }
-
-  .setup-panel {
-    width: clamp(280px, 27vw, 340px);
-    padding: max(16px, var(--safe-t)) max(18px, var(--safe-r)) max(18px, var(--safe-b)) 18px;
-    border-radius: 0;
-    overflow-y: auto;
-  }
-
   .results-score {
     flex: 0 0 40%;
-  }
-
-  .results-sheet {
-    border-radius: 0;
   }
 }
 
 @media (min-width: 820px) and (min-height: 560px) {
-  .setup-main {
-    padding: 28px 36px;
-  }
-
-  .setup h1 {
-    font-size: clamp(64px, 7.2vw, 92px);
-  }
-
   .decks {
     grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   }
 
   .deck {
     min-height: clamp(110px, calc((100dvh - 285px) / 4), 170px);
-  }
-
-  .setup-panel {
-    padding: 32px 26px;
   }
 
   .results-score {
@@ -626,10 +384,6 @@ body {
   .results-number {
     font-size: 280px;
   }
-
-  .results-sheet {
-    padding: 36px;
-  }
 }
 
 /* With a mouse there is no tilting, so explain the keyboard instead */
@@ -641,20 +395,6 @@ body {
 }
 
 @media (pointer: fine) and (min-width: 820px) and (min-height: 560px) {
-  .big-screen {
-    margin-bottom: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .big-screen h2 {
-    font-family: var(--display);
-    font-weight: 900;
-    font-size: 34px;
-    line-height: max(0.98, var(--tight));
-  }
-
   .big-screen dl {
     direction: ltr;
     display: grid;

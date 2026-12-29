@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Impostor</title>
+  <meta name="description" content="Everyone sees the same secret word, except one of you. Give clues and find out who is bluffing." />
+  <meta name="theme-color" content="#2743d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400..700&display=swap" />
+  <link rel="stylesheet" href="../shared/base.css?v=1" />
+  <link rel="stylesheet" href="../shared/game.css?v=1" />
+  <link rel="stylesheet" href="styles.css?v=1" />
+</head>
+<body>
+  <!-- Setup -->
+  <section id="screen-setup" class="screen setup">
+    <div class="setup-main">
+      <header class="setup-bar">
+        <a class="back-link" href="../">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4 6 10l6 6" /></svg>
+          <span data-i18n="allGames">All games</span>
+        </a>
+        <select id="lang-select" class="lang-select" aria-label="Language"></select>
+      </header>
+      <h1 class="fit" data-i18n="title">Impostor</h1>
+      <p class="intro" data-i18n="intro">Everyone sees the same secret word, except one of you. Give clues, then work out who is bluffing.</p>
+      <h2 class="setup-label" data-i18n="whoPlays">Who is playing?</h2>
+      <div class="players">
+        <div id="player-list"></div>
+        <button id="btn-add-player" class="add-player" type="button" data-i18n="addPlayer">Add player</button>
+      </div>
+      <div class="decks-head">
+        <h2 class="setup-label" id="decks-label" data-i18n="pickDecks">Pick decks you all know</h2>
+        <button id="btn-all-decks" class="btn-outline" type="button"></button>
+      </div>
+      <div id="deck-list" class="decks" role="group" aria-labelledby="decks-label"></div>
+    </div>
+
+    <div class="setup-panel">
+      <div class="big-screen">
+        <h2 data-i18n="bigScreen">On a big screen</h2>
+        <p data-i18n="bigScreenHint">Take turns at the screen to check your word. Everyone else looks away.</p>
+      </div>
+      <label class="check-option">
+        <span><strong data-i18n="helpTitle">Help the impostor.</strong> <span data-i18n="helpText">They see which deck the word is from.</span></span>
+        <input id="toggle-help" type="checkbox" checked />
+      </label>
+      <button id="btn-start" class="btn-main" type="button"></button>
+    </div>
+  </section>
+
+  <!-- Each player checks their word -->
+  <section id="screen-peek" class="screen stack" hidden>
+    <div class="round-bar">
+      <span id="peek-progress"></span>
+      <button class="btn-outline" type="button" data-end-round data-i18n="end">End</button>
+    </div>
+    <div class="peek-body">
+      <div class="peek-turn">
+        <p><span class="on-phone" data-i18n="passPhone">Pass the phone to</span><span class="on-computer" data-i18n="yourTurn">Your turn,</span></p>
+        <h1 id="peek-name" class="title title--huge fit"></h1>
+      </div>
+      <button id="peek-card" class="peek-card" type="button" data-i18n-label="holdToLook">
+        <svg id="peek-face" class="peek-face" viewBox="0 0 260 200" aria-hidden="true">
+          <path d="M24 70c16 34 66 34 82 0M154 70c16 34 66 34 82 0M108 160c12 10 32 10 44 0" />
+        </svg>
+        <span id="peek-secret" class="peek-secret" aria-live="polite" hidden>
+          <span id="peek-lead" class="peek-lead"></span>
+          <span id="peek-word-area" class="peek-word-area"><span id="peek-word" class="peek-word"></span></span>
+          <span id="peek-deck"></span>
+        </span>
+        <span id="peek-hold" class="peek-hold"></span>
+      </button>
+    </div>
+    <div class="action-slot">
+      <p id="peek-privacy" data-i18n="nobodySees">Make sure nobody else can see the screen.</p>
+      <button id="btn-next" class="btn-main" type="button" hidden></button>
+    </div>
+  </section>
+
+  <!-- Clues -->
+  <section id="screen-clues" class="screen results results--blue" hidden>
+    <div class="results-top">
+      <div class="round-bar round-bar--end">
+        <button class="btn-outline" type="button" data-end-round data-i18n="end">End</button>
+      </div>
+      <h1 id="clues-starter" class="title title--huge fit"></h1>
+      <p class="lead" data-i18n="cluesRule">Take turns saying one word about the secret word. Go around as many times as you like.</p>
+      <p data-i18n="cluesTip">Too vague looks guilty. Too obvious helps the impostor.</p>
+    </div>
+    <div class="results-sheet">
+      <p class="small" data-i18n="forgotWord">Forgot your word? Tap your name to check it again.</p>
+      <ul id="clues-order"></ul>
+      <button id="btn-vote" class="btn-main btn-main--ink" type="button" data-i18n="timeToVote">Time to vote</button>
+    </div>
+  </section>
+
+  <!-- Vote -->
+  <section id="screen-vote" class="screen stack" hidden>
+    <div class="round-bar round-bar--end">
+      <button class="btn-outline" type="button" data-end-round data-i18n="end">End</button>
+    </div>
+    <h1 class="title title--big fit" data-i18n="point">Three, two, one, point!</h1>
+    <p class="intro" data-i18n="voteRule">Everyone points at who they suspect. Tap whoever got the most votes. If it is a tie, talk it over and point again.</p>
+    <div id="vote-list" class="vote-list" role="group" data-i18n-label="mostVotes"></div>
+    <div class="action-slot">
+      <button id="btn-accuse" class="btn-main" type="button" hidden></button>
+    </div>
+  </section>
+
+  <!-- The impostor was caught -->
+  <section id="screen-caught" class="screen results" hidden>
+    <svg class="caught-art" viewBox="60 0 440 420" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <path d="M90 420V270C90 130 175 60 280 60s190 70 190 210v150Z" fill="#f0502b" />
+      <path d="M84 250C70 110 165 28 280 28s210 82 196 222c-36-80-96-100-196-100S120 170 84 250Z" fill="#1c1022" />
+      <circle cx="205" cy="252" r="44" fill="#fff" />
+      <circle cx="355" cy="252" r="44" fill="#fff" />
+      <circle cx="205" cy="254" r="13" fill="#1c1022" />
+      <circle cx="355" cy="254" r="13" fill="#1c1022" />
+      <ellipse cx="280" cy="352" rx="24" ry="30" fill="#1c1022" />
+    </svg>
+    <div class="results-sheet caught-sheet">
+      <h1 id="caught-title" class="title title--big fit"></h1>
+      <p id="caught-text" class="lead"></p>
+      <div class="caught-answers">
+        <button id="btn-wrong" class="btn-wrong" type="button" data-i18n="wrong">Wrong</button>
+        <button id="btn-right" class="btn-right" type="button" data-i18n="gotIt">Got it</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section id="screen-results" class="screen results" hidden>
+    <div class="results-top results-top--end">
+      <h1 id="results-title" class="title title--end fit"></h1>
+      <p class="lead"><span id="results-text"></span> <strong id="results-word"></strong></p>
+    </div>
+    <div class="results-sheet">
+      <h2 class="points-label" data-i18n="points">Points so far</h2>
+      <ul id="results-list"></ul>
+      <button id="btn-next-round" class="btn-main btn-main--ink" type="button" data-i18n="nextRound">Next round</button>
+      <div class="results-links">
+        <button id="btn-change-setup" class="btn-outline" type="button" data-i18n="changeSetup">Change setup</button>
+        <a class="btn-outline" href="../" data-i18n="allGames">All games</a>
+      </div>
+    </div>
+  </section>
+
+  <script src="../shared/i18n.js?v=1"></script>
+  <script src="../shared/fit-text.js?v=1"></script>
+  <script src="../shared/decks.js?v=1"></script>
+  <script src="strings.js?v=1"></script>
+  <script src="game.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
