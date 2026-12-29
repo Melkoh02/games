@@ -608,7 +608,7 @@ body {
   }
 
   .deck {
-    min-height: clamp(110px, calc((100dvh - 275px) / 3), 170px);
+    min-height: clamp(110px, calc((100dvh - 285px) / 4), 170px);
   }
 
   .setup-panel {
