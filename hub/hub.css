@@ -1,0 +1,131 @@
+.hub {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: max(clamp(16px, 3vw, 40px), env(safe-area-inset-top)) max(clamp(16px, 3vw, 40px), env(safe-area-inset-right))
+    max(clamp(16px, 3vw, 40px), env(safe-area-inset-bottom)) max(clamp(16px, 3vw, 40px), env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 2.6vw, 32px);
+}
+
+.hub-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.hub-header h1 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-stretch: 140%;
+  font-size: clamp(50px, 10vw, 124px);
+  line-height: var(--tight);
+  letter-spacing: -0.03em;
+}
+
+.hub-intro {
+  display: flex;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.hub-intro p {
+  max-width: 230px;
+}
+
+.hub-intro .lang-select {
+  flex: none;
+  background: var(--white);
+}
+
+.games {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(12px, 1.6vw, 20px);
+}
+
+.game {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--game-bg);
+  color: var(--game-fg);
+  text-decoration: none;
+}
+
+.game--featured {
+  flex-basis: 100%;
+}
+
+.game:focus-visible {
+  outline-color: var(--ink);
+}
+
+.game-text {
+  flex: 1 1 300px;
+  min-width: 0;
+  padding: clamp(22px, 3.4vw, 44px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.game h2 {
+  max-width: 4.5em;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(52px, 8.4vw, 104px);
+  line-height: 0.88;
+  letter-spacing: -0.02em;
+}
+
+.game-text p {
+  max-width: 400px;
+  font-size: clamp(17px, 1.6vw, 20px);
+}
+
+.game-cta {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.game-play {
+  display: inline-flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 28px;
+  border-radius: 16px;
+  background: var(--game-fg);
+  color: var(--game-bg);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.game-art {
+  flex: 1 1 300px;
+  min-width: 0;
+  max-width: 620px;
+  margin: auto auto 0;
+  display: block;
+}
+
+.game-art-word {
+  font-family: var(--display);
+  font-weight: 900;
+  font-stretch: 90%;
+  font-size: 56px;
+  fill: var(--ink);
+}
