@@ -1,5 +1,6 @@
 body {
   background: var(--yellow);
+  view-transition-name: heads-up;
 }
 
 .icon-btn {
@@ -175,10 +176,15 @@ body {
   inset-inline-start: 0;
   width: 100%;
   background: var(--yellow);
+  transform-origin: left;
+}
+
+[dir="rtl"] .time-fill {
+  transform-origin: right;
 }
 
 .time-fill.is-running {
-  transition: width 1s linear;
+  transition: scale 1s linear;
 }
 
 .play-bar {
@@ -196,6 +202,13 @@ body {
   font-weight: 900;
   font-size: 36px;
   line-height: 1;
+}
+
+/* Inline text can't scale, and these two grow from their own middle */
+.play-clock,
+.play-score {
+  display: inline-block;
+  justify-self: start;
 }
 
 .play-clock.is-text {

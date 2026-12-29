@@ -118,6 +118,15 @@ function playerName(index) {
   return state.players[index].name.trim() || defaultName(index);
 }
 
+// The name rows and, after them, the add button
+function playerItems() {
+  return [...els.playerList.children, els.btnAddPlayer];
+}
+
+function playerPositions() {
+  return playerItems().map((item) => (item.hidden ? null : item.getBoundingClientRect()));
+}
+
 function renderPlayers() {
   els.playerList.replaceChildren(
     ...state.players.map((player, index) => {
@@ -143,9 +152,12 @@ function renderPlayers() {
         remove.setAttribute("aria-label", t("removePlayer", { name: playerName(index) }));
         remove.append(makeIcon("0 0 16 16", "M3 3l10 10M13 3 3 13"));
         remove.addEventListener("click", () => {
+          const before = playerPositions();
+          before.splice(index, 1);
           state.players.splice(index, 1);
           savePlayers();
           renderPlayers();
+          glideFrom(before, playerItems());
         });
         row.append(remove);
       }
@@ -168,6 +180,7 @@ function renderDecks() {
         else if (state.decks.size > 1) state.decks.delete(key);
         btn.setAttribute("aria-pressed", String(state.decks.has(key)));
         renderAllDecksButton();
+        pulse(btn);
       });
       return btn;
     })
@@ -188,13 +201,49 @@ function fitVisibleText() {
   screens[state.phase].querySelectorAll(".fit, .vote-list button").forEach(shrinkToFit);
 }
 
+// How each screen arrives. Showing the word is the same for everyone, so it gives nothing away.
+const entrances = {
+  setup() {
+    riseIn(screens.setup.querySelector("h1"));
+    popIn(els.playerList.children, { stagger: 18 });
+    popIn(els.deckList.children, { stagger: 18 });
+    slideIn(screens.setup.querySelector(".setup-panel"));
+  },
+  peek() {
+    riseIn(els.peekName);
+    animate(els.peekCard, { scale: [0.95, 1] }, { duration: 420, easing: OVERSHOOT });
+  },
+  clues() {
+    riseIn(els.cluesStarter);
+    slideIn(screens.clues.querySelector(".results-sheet"));
+    dropIn(els.cluesOrder.children, { delay: 80 });
+  },
+  vote() {
+    riseIn(screens.vote.querySelector("h1"));
+    popIn(els.voteList.children, { stagger: 34, delay: 60 });
+  },
+  caught() {
+    springUp(screens.caught.querySelector(".caught-art"));
+    slideIn(screens.caught.querySelector(".caught-sheet"));
+  },
+  results() {
+    popIn(els.resultsTitle, { easing: ELASTIC, duration: 700 });
+    slideIn(screens.results.querySelector(".results-sheet"));
+    dropIn(els.resultsList.children, { delay: 120 });
+    popIn(els.resultsList.querySelectorAll(".score-gain"), { easing: ELASTIC, duration: 600, delay: 420 });
+  }
+};
+
 function showScreen(name) {
+  const previous = screens[state.phase];
   state.phase = name;
   state.phaseSince = performance.now();
   Object.entries(screens).forEach(([key, el]) => {
     el.hidden = key !== name;
   });
   fitVisibleText();
+  blendScreens(previous, screens[name]);
+  entrances[name]();
 }
 
 function applyLanguage(code) {
@@ -248,11 +297,15 @@ function showSecret() {
   els.peekWordArea.style.flexBasis = "";
   fitText(els.peekWord, els.peekWordArea, isImpostor ? t("impostor") : secretWord(), window.innerWidth >= 820 ? 110 : 76);
   els.peekWordArea.style.flexBasis = "auto";
+  popIn(els.peekSecret, { duration: 260 });
+  if (els.btnNext.hidden) popIn(els.btnNext);
   els.btnNext.hidden = false;
   els.peekPrivacy.hidden = true;
 }
 
 function hideSecret() {
+  // The word goes at once; only the face eases back in
+  if (!els.peekSecret.hidden) popIn(els.peekFace, { duration: 260 });
   els.peekSecret.hidden = true;
   els.peekFace.removeAttribute("hidden");
   els.peekCard.classList.remove("is-open");
@@ -296,6 +349,8 @@ function showVote() {
         state.accused = player;
         [...els.voteList.children].forEach((other) => other.setAttribute("aria-pressed", String(other === btn)));
         els.btnAccuse.textContent = t("accuse", { name: playerName(player) });
+        pulse(btn);
+        if (els.btnAccuse.hidden) popIn(els.btnAccuse);
         els.btnAccuse.hidden = false;
       });
       return btn;
@@ -372,15 +427,19 @@ document.addEventListener(
 );
 
 els.btnAddPlayer.addEventListener("click", () => {
+  const [addButton] = playerPositions().slice(-1);
   state.players.push({ name: "", score: 0 });
   savePlayers();
   renderPlayers();
+  popIn(els.playerList.lastElementChild);
+  if (!els.btnAddPlayer.hidden) glideFrom([addButton], [els.btnAddPlayer]);
   els.playerList.lastElementChild.querySelector("input").focus();
 });
 
 els.btnAllDecks.addEventListener("click", () => {
   state.decks = new Set(hasAllDecks() ? EASY_DECKS : Object.keys(CATEGORIES));
   renderDecks();
+  pulse(els.deckList.children, { stagger: 12 });
 });
 
 els.toggleHelp.addEventListener("change", () => {
@@ -427,3 +486,4 @@ document.fonts?.addEventListener("loadingdone", fitVisibleText);
 // Initialize UI
 setupLanguageSelect(els.langSelect, state.lang, applyLanguage);
 applyLanguage(state.lang);
+entrances.setup();

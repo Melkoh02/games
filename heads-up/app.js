@@ -101,6 +101,7 @@ function renderCategories() {
         els.categoryGrid.querySelectorAll(".deck").forEach((deck) => {
           deck.setAttribute("aria-pressed", String(deck === btn));
         });
+        pulse(btn);
       });
       return btn;
     })
@@ -119,11 +120,33 @@ function applyLanguage(code) {
   renderCategories();
 }
 
+// How each screen arrives
+const entrances = {
+  setup() {
+    riseIn(screens.setup.querySelector("h1"));
+    popIn(els.categoryGrid.children, { stagger: 18 });
+    slideIn(screens.setup.querySelector(".setup-panel"));
+  },
+  countdown() {
+    bump(els.countdownNumber);
+    springUp(screens.countdown.querySelector(".countdown-art"));
+  },
+  play() {},
+  results() {
+    popIn(els.resultsScore, { easing: ELASTIC, duration: 700, delay: 80 });
+    slideIn(screens.results.querySelector(".results-sheet"));
+    dropIn(els.resultsList.children, { delay: 120 });
+  }
+};
+
 function showScreen(name) {
+  const previous = screens[state.phase];
   state.phase = name;
   Object.entries(screens).forEach(([key, el]) => {
     el.hidden = key !== name;
   });
+  blendScreens(previous, screens[name]);
+  entrances[name]();
 }
 
 function shuffle(items) {
@@ -223,6 +246,7 @@ function startCountdown() {
     state.prepLeft -= 1;
     if (state.prepLeft > 0) {
       els.countdownNumber.textContent = state.prepLeft;
+      bump(els.countdownNumber);
       playBeep("tick");
     } else {
       clearInterval(state.prepTimerId);
@@ -258,6 +282,7 @@ function beginRound() {
       state.timeLeft -= 1;
       updateTimerUI();
       if (state.timeLeft <= 5 && state.timeLeft > 0) {
+        bump(els.timerDisplay);
         playBeep("tick");
       }
       if (state.timeLeft <= 0) {
@@ -271,7 +296,7 @@ function updateTimerUI() {
   const timed = state.roundDuration > 0;
   els.timerDisplay.textContent = timed ? Math.max(0, state.timeLeft) : t("noLimit");
   els.timerDisplay.classList.toggle("is-text", !timed);
-  els.timeFill.style.width = timed ? `${(state.timeLeft / state.roundDuration) * 100}%` : "100%";
+  els.timeFill.style.scale = timed ? `${state.timeLeft / state.roundDuration} 1` : "1 1";
 }
 
 function nextWord() {
@@ -282,6 +307,7 @@ function nextWord() {
   state.currentWord = state.deck[state.deckIndex];
   state.deckIndex += 1;
   fitText(els.word, els.wordArea, state.currentWord);
+  popIn(els.word, { duration: 300 });
 }
 
 function handleAnswer(correct) {
@@ -293,10 +319,14 @@ function handleAnswer(correct) {
   if (correct) {
     state.score += 1;
     els.scoreDisplay.textContent = String(state.score);
+    bump(els.scoreDisplay);
   }
 
   playBeep(correct ? "correct" : "pass");
-  (correct ? els.flashCorrect : els.flashPass).hidden = false;
+  const flash = correct ? els.flashCorrect : els.flashPass;
+  flash.hidden = false;
+  animate(flash, { opacity: [0, 1] }, { duration: 90 });
+  animate(flash.children, { scale: [0.6, 1] }, { duration: 460, easing: ELASTIC, stagger: 30 });
 
   state.flashTimerId = setTimeout(() => {
     hideFlash();
@@ -369,6 +399,7 @@ els.durationButtons.forEach((button) => {
     els.durationButtons.forEach((other) => {
       other.setAttribute("aria-pressed", String(other === button));
     });
+    pulse(button);
   });
 });
 
@@ -379,6 +410,7 @@ els.toggleTilt.addEventListener("change", () => {
 els.btnSound.addEventListener("click", () => {
   state.soundEnabled = !state.soundEnabled;
   renderSoundButton();
+  pulse(els.btnSound);
 });
 
 els.btnStart.addEventListener("click", startCountdown);
@@ -419,3 +451,4 @@ window.addEventListener("keydown", (event) => {
 // Initialize UI
 setupLanguageSelect(els.langSelect, state.lang, applyLanguage);
 applyLanguage(state.lang);
+entrances.setup();
